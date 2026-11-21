@@ -43,6 +43,7 @@ export async function fetchGtfs(): Promise<void> {
 
     if (isNewOrUpdated) {
         await fs.writeFile(localZipPath, newData);
+        console.log('Schedule zip saved successfully.');
 
         try {
             // Extract the ZIP into a separate folder

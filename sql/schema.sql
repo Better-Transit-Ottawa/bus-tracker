@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS canceled (
     PRIMARY KEY (date, trip_id)
 );
 
+ALTER TABLE canceled ADD COLUMN IF NOT EXISTS active BOOLEAN DEFAULT TRUE;
+ALTER TABLE canceled ADD COLUMN IF NOT EXISTS partial_cancel BOOLEAN DEFAULT FALSE;
+
 CREATE TABLE IF NOT EXISTS stops (
     gtfs_version NUMERIC,
     trip_id TEXT,

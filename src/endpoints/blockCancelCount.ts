@@ -50,7 +50,7 @@ async function endpoint(request: FastifyRequest<{Querystring: BlockCancelCountQu
 
     // Get initial trip list
     const initialTrips = (await sql`SELECT schedule_relationship, b.trip_id, start_time, route_id, route_direction
-        FROM blocks b LEFT JOIN canceled c ON b.trip_id = c.trip_id
+        FROM blocks b LEFT JOIN canceled c ON b.trip_id = c.trip_id AND c.active = 1
         WHERE gtfs_version = ${gtfsVersion} AND service_id IN ${sql(serviceIds)}
         AND (c.date = ${toDateString(dayOnlyDate)} OR c.date IS NULL) AND block_id = ${blockId}`);
     
@@ -75,7 +75,7 @@ async function endpoint(request: FastifyRequest<{Querystring: BlockCancelCountQu
         const nextDayServiceIds = await getServiceIds(nextDayGtfsVersion, nextDay);
 
         const canceled = await sql`SELECT schedule_relationship, b.trip_id, start_time, route_id, route_direction
-            FROM blocks b LEFT JOIN canceled c ON b.trip_id = c.trip_id
+            FROM blocks b LEFT JOIN canceled c ON b.trip_id = c.trip_id AND c.active = 1
             WHERE gtfs_version = ${nextDayGtfsVersion} AND service_id IN ${sql(nextDayServiceIds)}
             AND (c.date = ${toDateString(nextDay)} OR c.date IS NULL) AND block_id = ${blockId}`;
 

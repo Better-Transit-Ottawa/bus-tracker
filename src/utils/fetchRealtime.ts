@@ -91,7 +91,8 @@ export async function fetchRealtime(): Promise<void> {
 
             // Delete any cancellation
             promises.push(sql`
-                DELETE FROM canceled
+                UPDATE canceled
+                SET active = 0
                 WHERE date = ${toDateString(date)} AND trip_id = ${tripId}
             `);
         }
@@ -101,21 +102,27 @@ export async function fetchRealtime(): Promise<void> {
     for (const entity of tripFeed.entity) {
         if (entity.tripUpdate
                 && entity.tripUpdate.trip
-                && entity.tripUpdate.trip.scheduleRelationship
-                && [2, 3].includes(entity.tripUpdate.trip.scheduleRelationship)) {
-            const recievedTripId = entity.tripUpdate.trip?.tripId || null;
-            const date = entity.tripUpdate.trip ? startDateToDate(entity.tripUpdate.trip.startDate!) : getCurrentDate();
-            const gtfsVersion = await getGtfsVersion(date);
-            const serviceIds = await getServiceIds(gtfsVersion, date);
-            const tripId = recievedTripId ? await getRealTripId(serviceIds, recievedTripId, entity.tripUpdate.trip!.routeId!, entity.tripUpdate.trip!.startTime!) : null;
-            const scheduleRelationship = entity.tripUpdate.trip.scheduleRelationship;
+                && entity.tripUpdate.trip.scheduleRelationship) {
+            const cancellation = [2, 3].includes(entity.tripUpdate.trip.scheduleRelationship)
+                    || (entity.tripUpdate.stopTimeUpdate 
+                            && entity.tripUpdate.stopTimeUpdate.every((a) => a.scheduleRelationship && [2, 3].includes(a.scheduleRelationship)))
+            const partialCancellation = !!cancellation && !!entity.tripUpdate.stopTimeUpdate
+                && entity.tripUpdate.stopTimeUpdate.some((a) => a.scheduleRelationship && ![2, 3].includes(a.scheduleRelationship))
+            if (cancellation) {
+                const recievedTripId = entity.tripUpdate.trip?.tripId || null;
+                const date = entity.tripUpdate.trip ? startDateToDate(entity.tripUpdate.trip.startDate!) : getCurrentDate();
+                const gtfsVersion = await getGtfsVersion(date);
+                const serviceIds = await getServiceIds(gtfsVersion, date);
+                const tripId = recievedTripId ? await getRealTripId(serviceIds, recievedTripId, entity.tripUpdate.trip!.routeId!, entity.tripUpdate.trip!.startTime!) : null;
+                const scheduleRelationship = entity.tripUpdate.trip.scheduleRelationship;
 
-            promises.push(sql`
-                INSERT INTO canceled (time, date, trip_id, schedule_relationship)
-                VALUES (${time}, ${toDateString(date)}, ${tripId}, ${scheduleRelationship})
-                ON CONFLICT (date, trip_id)
-                DO UPDATE SET schedule_relationship = ${scheduleRelationship}
-            `);
+                promises.push(sql`
+                    INSERT INTO canceled (time, date, trip_id, schedule_relationship, active, partial_cancel)
+                    VALUES (${time}, ${toDateString(date)}, ${tripId}, ${scheduleRelationship}, 1, ${partialCancellation})
+                    ON CONFLICT (date, trip_id)
+                    DO UPDATE SET schedule_relationship = ${scheduleRelationship}
+                `);
+            }
         }
     }
 

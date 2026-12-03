@@ -110,7 +110,7 @@ async function endpoint(request: FastifyRequest<{Querystring: ListCanceledQuery}
             AND start_time >= ${timePeriodTimes.start}
             AND start_time <= ${timePeriodTimes.end}
             AND b2.route_id = b.route_id) as trip_count
-        FROM canceled c INNER JOIN
+        FROM (SELECT * FROM canceled WHERE active = 1) c INNER JOIN
             (SELECT * from blocks 
                 WHERE gtfs_version = ${gtfsVersion}
                 AND start_time >= ${timePeriodTimes.start}

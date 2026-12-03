@@ -92,7 +92,7 @@ export async function fetchRealtime(): Promise<void> {
             // Delete any cancellation
             promises.push(sql`
                 UPDATE canceled
-                SET active = 0
+                SET active = FALSE
                 WHERE date = ${toDateString(date)} AND trip_id = ${tripId}
             `);
         }
@@ -118,7 +118,7 @@ export async function fetchRealtime(): Promise<void> {
 
                 promises.push(sql`
                     INSERT INTO canceled (time, date, trip_id, schedule_relationship, active, partial_cancel)
-                    VALUES (${time}, ${toDateString(date)}, ${tripId}, ${scheduleRelationship}, 1, ${partialCancellation})
+                    VALUES (${time}, ${toDateString(date)}, ${tripId}, ${scheduleRelationship}, TRUE, ${partialCancellation})
                     ON CONFLICT (date, trip_id)
                     DO UPDATE SET schedule_relationship = ${scheduleRelationship}
                 `);

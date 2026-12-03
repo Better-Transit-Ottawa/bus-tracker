@@ -56,7 +56,7 @@ async function endpoint(request: FastifyRequest<{Querystring: RouteDetailsQuery}
 async function getRouteData(routeId: string, gtfsVersion: number, serviceIds: string[], serviceDay: ServiceDay, date: Date): Promise<TripDetails[]> {
     const blockData = await sql`SELECT block_id, b.trip_id, trip_headsign, route_direction, shape_id, start_time, end_time,
             id as bus_id, actual_start_time, actual_end_time, delay_min,
-            (SELECT schedule_relationship FROM canceled c WHERE date = ${date.toLocaleDateString()} AND active = 1 AND trip_id = b.trip_id),
+            (SELECT schedule_relationship FROM canceled c WHERE date = ${date.toLocaleDateString()} AND active AND trip_id = b.trip_id),
             (SELECT next_stop_id FROM vehicles v WHERE time > ${serviceDay.start}
                 AND time < ${serviceDay.end} AND v.trip_id = b.trip_id
                 AND v1.id = v.id ORDER BY trip_id, time DESC LIMIT 1),

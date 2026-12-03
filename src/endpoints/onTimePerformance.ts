@@ -267,7 +267,7 @@ async function endpoint(request: FastifyRequest<{ Querystring: OnTimeQuery }>, r
                    tr.avg_delay_min, tr.first_seen, c.schedule_relationship
             FROM trip_meta tm
             LEFT JOIN trip_runs tr ON tm.trip_id = tr.trip_id
-            LEFT JOIN canceled c ON c.trip_id = tm.trip_id AND c.date = ${new Date(dateStr)} AND c.active = 1
+            LEFT JOIN canceled c ON c.trip_id = tm.trip_id AND c.date = ${new Date(dateStr)} AND c.active
         `;
 
         // optionally filter out school routes (600-range)
@@ -380,7 +380,7 @@ async function endpoint(request: FastifyRequest<{ Querystring: OnTimeQuery }>, r
                        tr.avg_delay_min, tr.first_seen, c.schedule_relationship
                 FROM trip_meta tm
                 LEFT JOIN trip_runs tr ON tm.trip_id = tr.trip_id
-                LEFT JOIN (SELECT * FROM canceled WHERE active = 1) c ON c.trip_id = tm.trip_id AND c.date = ${new Date(dateStr)}
+                LEFT JOIN (SELECT * FROM canceled WHERE active) c ON c.trip_id = tm.trip_id AND c.date = ${new Date(dateStr)}
             `;
 
             for (const trip of trips) {

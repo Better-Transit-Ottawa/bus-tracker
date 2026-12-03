@@ -45,7 +45,7 @@ async function endpoint(request: FastifyRequest<{Querystring: ListBlocksQuery}>)
             count(DISTINCT bus_id) as bus_count
         FROM (SELECT b.bus_id, b.block_id
                 FROM block_data b
-                LEFT JOIN canceled c ON b.trip_id = c.trip_id AND b.date = c.date AND c.active = 1
+                LEFT JOIN canceled c ON b.trip_id = c.trip_id AND b.date = c.date AND c.active
                 WHERE b.date = ${dayOnlyDate.toLocaleDateString()} AND schedule_relationship IS NULL)
         GROUP BY block_id`;
 

@@ -71,7 +71,7 @@ async function getBusCounts(date: Date): Promise<BusCountData> {
     const serviceDay = getServiceDayBoundariesWithPadding(dayOnlyDate);
 
     const cancelations = sql`SELECT count(*) AS c FROM canceled c
-        WHERE date = ${toDateString(dayOnlyDate)} AND c.active = 1
+        WHERE date = ${toDateString(dayOnlyDate)} AND c.active
         AND EXISTS (SELECT 1 FROM blocks b2 WHERE b2.gtfs_version = ${gtfsVersion}
                         AND b2.service_id IN ${sql(serviceIds)}
                         AND b2.trip_id = c.trip_id

@@ -104,7 +104,7 @@ async function getBusCounts(date: Date): Promise<BusCountData> {
         WHERE gtfs_version = ${gtfsVersion} AND service_id IN ${sql(serviceIds)}
             AND start_time < ${timeString} and end_time > ${timeString}
             AND route_id NOT IN ('1-350', '2-354', '4-354')
-            AND trip_id IN (SELECT trip_id from canceled WHERE .active = 1 AND date = ${toDateString(dayOnlyDate)})`;
+            AND trip_id IN (SELECT trip_id from canceled WHERE .active AND date = ${toDateString(dayOnlyDate)})`;
 
     const tripsStillRunning = sql`SELECT count(*) AS c FROM blocks b
         WHERE gtfs_version = ${gtfsVersion} AND service_id IN ${sql(serviceIds)}

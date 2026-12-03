@@ -184,7 +184,12 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
         }
 
         await Promise.all(promises);
-
         stopTimes.close();
+
+        // Run an analyze now that a lot of data has just been added
+        await sql`ANALYZE blocks`;
+        await sql`ANALYZE stops`;
+        await sql`ANALYZE calendar`;
+        await sql`ANALYZE calendar_dates`;
     }
 }

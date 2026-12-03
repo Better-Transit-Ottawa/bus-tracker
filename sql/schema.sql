@@ -145,3 +145,5 @@ ON block_data (date, block_id, bus_id);
 
 CREATE INDEX IF NOT EXISTS idx_cache_on_time_daily_date
 ON cache_on_time_daily (service_date);
+
+CREATE INDEX IF NOT EXISTS cancel_active ON canceled (active, trip_id);

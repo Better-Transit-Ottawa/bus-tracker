@@ -110,11 +110,11 @@ async function endpoint(request: FastifyRequest<{Querystring: ListCanceledQuery}
             AND start_time >= ${timePeriodTimes.start}
             AND start_time <= ${timePeriodTimes.end}
             AND b2.route_id = b.route_id) as trip_count
-        FROM (SELECT * FROM canceled WHERE active) c INNER JOIN
+        FROM canceled c INNER JOIN
             (SELECT * from blocks 
                 WHERE gtfs_version = ${gtfsVersion}
                 AND start_time >= ${timePeriodTimes.start}
-                AND start_time <= ${timePeriodTimes.end}) b on c.trip_id = b.trip_id
+                AND start_time <= ${timePeriodTimes.end}) b on c.trip_id = b.trip_id AND c.active
         WHERE c.date = ${dayOnlyDate.toLocaleDateString()} AND schedule_relationship IS NOT NULL`;
 
     const data = canceled.map((v) => ({

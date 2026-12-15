@@ -186,7 +186,8 @@ export function isBadDataDate(date: Date): boolean {
         "2026-11-01",
         "2026-11-13",
         "2026-11-20",
-        "2026-11-21"
+        "2026-11-21",
+        "2026-12-15"
     ].includes(toDateString(date));
 }
 

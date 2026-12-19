@@ -1,13 +1,13 @@
 import sql from "./database.ts";
 
 interface SerciceIdQuery {
-    monday: number;
-    tuesday: number;
-    wednesday: number;
-    thursday: number;
-    friday: number;
-    saturday: number;
-    sunday: number;
+    monday: number[];
+    tuesday: number[];
+    wednesday: number[];
+    thursday: number[];
+    friday: number[];
+    saturday: number[];
+    sunday: number[];
 }
 
 export interface ServiceDay {
@@ -20,13 +20,13 @@ export async function getServiceIds(gtfsVersion: number, date: Date): Promise<st
     const query = dateToServiceIdQuery(date);
 
     const serviceIds = await sql`SELECT service_id FROM calendar WHERE
-        monday = ${query.monday} AND
-        tuesday = ${query.tuesday} AND
-        wednesday = ${query.wednesday} AND
-        thursday = ${query.thursday} AND
-        friday = ${query.friday} AND
-        saturday = ${query.saturday} AND
-        sunday = ${query.sunday} AND
+        monday IN ${sql(query.monday)} AND
+        tuesday IN ${sql(query.tuesday)} AND
+        wednesday IN ${sql(query.wednesday)} AND
+        thursday IN ${sql(query.thursday)} AND
+        friday IN ${sql(query.friday)} AND
+        saturday IN ${sql(query.saturday)} AND
+        sunday IN ${sql(query.sunday)} AND
         start_date <= ${dateString} AND
         end_date >= ${dateString} AND
         gtfs_version = ${gtfsVersion}
@@ -50,13 +50,13 @@ export async function getServiceIds(gtfsVersion: number, date: Date): Promise<st
 function dateToServiceIdQuery(date: Date): SerciceIdQuery {
     let day = date.getDay();
     return {
-        monday: day === 1 ? 1 : 0,
-        tuesday: day === 2 ? 1 : 0,
-        wednesday: day === 3 ? 1 : 0,
-        thursday: day === 4 ? 1 : 0,
-        friday: day === 5 ? 1 : 0,
-        saturday: day === 6 ? 1 : 0,
-        sunday: day === 0 ? 1 : 0,
+        monday: day === 1 ? [1] : [1, 0],
+        tuesday: day === 2 ? [1] : [1, 0],
+        wednesday: day === 3 ? [1] : [1, 0],
+        thursday: day === 4 ? [1] : [1, 0],
+        friday: day === 5 ? [1] : [1, 0],
+        saturday: day === 6 ? [1] : [1, 0],
+        sunday: day === 0 ? [1] : [1, 0],
     };
 }
 

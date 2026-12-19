@@ -131,6 +131,9 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
         });
 
         const promises = [];
+
+        // Before updating blocks, run an analyze
+        await sql`ANALYZE blocks`;
     
         let first = true;
         let lastTripData: LastTripData | null = null

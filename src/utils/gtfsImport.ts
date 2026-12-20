@@ -120,9 +120,11 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
             `);
         }
 
-        await Promise.all(promises);
         tripsData.close();
+        await Promise.all(promises);
     }
+
+    console.log(`Sucessfully imported blocks`);
 
     // Before updating blocks, run an analyze
     await sql`ANALYZE blocks`;
@@ -186,8 +188,10 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
             }
         }
 
-        await Promise.all(promises);
         stopTimes.close();
+        await Promise.all(promises);
+
+        console.log(`Sucessfully imported stops`);
 
         // Run an analyze now that a lot of data has just been added
         await sql`ANALYZE blocks`;

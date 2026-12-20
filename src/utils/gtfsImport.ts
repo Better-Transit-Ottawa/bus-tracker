@@ -188,6 +188,18 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
             }
         }
 
+        // Add final trip
+        if (lastTripData) {
+            console.log(`Imported last block for trip ${lastTripData.tripId}: ${lastTripData.startTime} - ${lastTripData.endTime}`);
+            promises.push(sql`
+                UPDATE blocks
+                SET start_time = ${lastTripData.startTime}, end_time = ${lastTripData.endTime}
+                WHERE trip_id = ${lastTripData.tripId} AND gtfs_version = ${gtfsVersion}
+            `);
+
+            lastTripData = null;
+        }
+
         stopTimes.close();
         await Promise.all(promises);
 

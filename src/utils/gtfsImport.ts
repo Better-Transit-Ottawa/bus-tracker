@@ -124,6 +124,9 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
         tripsData.close();
     }
 
+    // Before updating blocks, run an analyze
+    await sql`ANALYZE blocks`;
+
     {
         const stopTimes = readline.createInterface({
             input: fs.createReadStream(path.join(filePath, "stop_times.txt")),
@@ -132,9 +135,6 @@ export async function importGtfs(filePath: string, date: Date): Promise<void> {
 
         const promises = [];
 
-        // Before updating blocks, run an analyze
-        await sql`ANALYZE blocks`;
-    
         let first = true;
         let lastTripData: LastTripData | null = null
         for await (const line of stopTimes) {
